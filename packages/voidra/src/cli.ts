@@ -1,11 +1,33 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { z } from "zod";
 import { approveAction, getPlanRevision } from "./approval.ts";
 import { VoidraError } from "./errors.ts";
 import { createId, type IdPrefix, prefixes } from "./ids.ts";
 import { migrateProject } from "./migration.ts";
 import { checkProject, PACKAGE_VERSION } from "./project.ts";
+import { formatSkillBrief, getSkillBrief } from "./skill-brief.ts";
+import {
+  answerSkillQuestion,
+  beginSkillPlanning,
+  groupIntake,
+  recordSkillResolution,
+  requestSkillExecution,
+  resumeSkillWork,
+  saveSkillPlan,
+  saveSkillQuestions,
+} from "./skill-planning.ts";
+import {
+  adoptSkillWorkflow,
+  captureWork,
+  commentOnWork,
+  initializeSkillProject,
+  listWork,
+  previewSkillWorkflow,
+  setProjectMode,
+} from "./skill-workflow.ts";
+import { skillMode } from "./skill-workflow-schema.ts";
 import { enableTaskTracking, previewTaskTracking } from "./task-tracking.ts";
 import { applyOperation, manifestSchema, recoverOperation } from "./writer.ts";
 export interface CliResult {
@@ -13,7 +35,16 @@ export interface CliResult {
   stdout: string;
   stderr: string;
 }
-const help = `Voidra ${PACKAGE_VERSION}\nCommands: check [project] [--json]; version; id <prefix>; plan <action> [--project folder] [--json]; approve <action> --by <actor> --revision <fingerprint> [--project folder] [--json]; apply <manifest.json> [--project folder] [--glossary] [--json]; recover <operation> [--project folder] [--rollback] [--glossary] [--json]; migrate [project] [--dry-run] [--tasks --revision <fingerprint>] [--json]\n`;
+const help = `Voidra ${PACKAGE_VERSION}\nCommands: check [project] [--json]; version; id <prefix>; plan <action> [--project folder] [--json]; approve <action> --by <actor> --revision <fingerprint> [--project folder] [--json]; apply <manifest.json> [--project folder] [--glossary] [--json]; recover <operation> [--project folder] [--rollback] [--glossary] [--json]; migrate [project] [--dry-run] [--tasks --revision <fingerprint>] [--json]; task <init|preview|adopt|mode|capture|list|brief|show|comment|group|plan|questions|answer|save-plan|execute|resolve|resume> [VALUE] [--project folder] [--mode auto|grilling] [--by actor] [--text text] [--intent capture|plan|step|workflow] [--step id] [--revision hash] [--question id] [--input json] [--json]\n`;
+const groupRequestSchema = z.strictObject({
+  revision: z.string().regex(/^[a-f0-9]{64}$/),
+  members: z.union([
+    z.literal("all"),
+    z.array(z.union([z.string(), z.number().int().positive()])),
+  ]),
+  capture: z.string().optional(),
+  request: z.uuid().optional(),
+});
 const configuration: Record<
   string,
   {
@@ -21,6 +52,21 @@ const configuration: Record<
     options: Record<string, "string" | "boolean">;
   }
 > = {
+  task: {
+    positional: [1, 2],
+    options: {
+      project: "string",
+      mode: "string",
+      by: "string",
+      text: "string",
+      input: "string",
+      revision: "string",
+      question: "string",
+      intent: "string",
+      step: "string",
+      json: "boolean",
+    },
+  },
   check: { positional: [0, 1], options: { json: "boolean" } },
   version: { positional: [0, 0], options: {} },
   id: { positional: [1, 1], options: {} },
@@ -127,6 +173,110 @@ export async function runCli(
     stderr: "",
   });
   try {
+    if (command === "task") {
+      const [verb, value] = positionals;
+      const mode =
+        values.mode === undefined ? undefined : skillMode.parse(values.mode);
+      const by = typeof values.by === "string" ? values.by : "You";
+      const emit = (data: unknown) =>
+        output(data, JSON.stringify(data, null, 2));
+      if (verb === "init" && value)
+        return emit(await initializeSkillProject(root, value, mode));
+      if (verb === "preview") return emit(await previewSkillWorkflow(root));
+      if (verb === "adopt" && value)
+        return emit(await adoptSkillWorkflow(root, value, mode));
+      if (verb === "mode" && mode)
+        return emit(await setProjectMode(root, mode));
+      if (verb === "capture" && (value || typeof values.text === "string")) {
+        const intent = values.intent;
+        if (
+          intent !== undefined &&
+          intent !== "capture" &&
+          intent !== "plan" &&
+          intent !== "step" &&
+          intent !== "workflow"
+        )
+          return usage("Unknown task intent");
+        return emit(
+          await captureWork(root, {
+            text: value ?? String(values.text),
+            by,
+            intent,
+            mode,
+            step: typeof values.step === "string" ? values.step : undefined,
+          }),
+        );
+      }
+      const revision =
+        typeof values.revision === "string" ? values.revision : undefined;
+      const input = () => {
+        if (typeof values.input !== "string")
+          throw new Error("Supply structured JSON with --input");
+        return JSON.parse(values.input) as unknown;
+      };
+      if (verb === "group") {
+        const group = groupRequestSchema.parse(input());
+        return emit(
+          await groupIntake(root, {
+            revision: group.revision,
+            members: group.members,
+            by,
+            ...(group.request ? { request: group.request } : {}),
+            ...(group.capture === undefined ? {} : { capture: group.capture }),
+            ...(mode === undefined ? {} : { mode }),
+          }),
+        );
+      }
+      if (verb === "resolve" && value && revision) {
+        await recordSkillResolution(root, value, revision, by, input());
+        return emit({ saved: true });
+      }
+      if (verb === "resume" && value && revision)
+        return emit(await resumeSkillWork(root, value, revision, by));
+      if (verb === "execute" && value && revision)
+        return emit(
+          await requestSkillExecution(root, value, revision, by, mode),
+        );
+      if (verb === "plan" && value && revision)
+        return emit(await beginSkillPlanning(root, value, revision, by));
+      if (verb === "questions" && value && revision)
+        return emit(
+          await saveSkillQuestions(root, value, revision, by, input()),
+        );
+      if (
+        verb === "answer" &&
+        value &&
+        revision &&
+        typeof values.question === "string"
+      )
+        return emit(
+          await answerSkillQuestion(
+            root,
+            value,
+            values.question,
+            revision,
+            by,
+            input(),
+          ),
+        );
+      if (verb === "save-plan" && value && revision)
+        return emit(await saveSkillPlan(root, value, revision, by, input()));
+      if (verb === "list") return emit(await listWork(root));
+      if (verb === "brief" && value) {
+        const brief = await getSkillBrief(root, value);
+        return output(brief, formatSkillBrief(brief));
+      }
+      if (verb === "show" && value) {
+        const item = (await listWork(root)).items.find(
+          ({ id }) => id === value,
+        );
+        if (!item) throw new Error("Work item not found");
+        return emit(item);
+      }
+      if (verb === "comment" && value && typeof values.text === "string")
+        return emit(await commentOnWork(root, value, values.text, by));
+      return usage("Choose a valid task command and supply its arguments");
+    }
     if (command === "migrate" && values.tasks) {
       if (values["dry-run"])
         return output(

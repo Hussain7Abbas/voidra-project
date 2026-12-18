@@ -20,3 +20,11 @@ status: new
 ---
 
 ```
+
+An opted-in skill workflow stores its stage, intent, optional mode override and
+activity in `skillWork` on the original idea record. The ID stays stable as the
+item progresses. The raw request remains in the Markdown body. Unqualified
+capture starts in Intake and requires neither an action type nor a target release.
+Reopening a stale-approved plan before the initial write stage preserves the
+superseded decision in `skillWork.approvalHistory`. The current `decision`
+binds execution only when it matches the saved plan's digest.

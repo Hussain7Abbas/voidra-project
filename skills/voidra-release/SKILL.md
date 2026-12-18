@@ -5,7 +5,7 @@ description: Start a local Voidra release from completed, unreleased actions,
   acceptance. Does not publish releases.
 license: AGPL-3.0-or-later
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   format-version: "1"
 ---
 

@@ -377,3 +377,72 @@ it("supports old-form submodules with embedded Git directories without treating 
     await rm(source, { recursive: true, force: true });
   }
 });
+
+it("recovers a standalone commit after the nested detached child committed before its receipt", async () => {
+  const { root, child, source } = await metaFixture();
+  try {
+    git(child, [
+      "-c",
+      "protocol.file.allow=always",
+      "submodule",
+      "add",
+      "-q",
+      source,
+      "inner",
+    ]);
+    const inner = join(child, "inner");
+    git(inner, ["config", "user.name", "Voidra Verification"]);
+    git(inner, ["config", "user.email", "verification@example.test"]);
+    git(inner, ["checkout", "--detach", "HEAD"]);
+    git(child, ["commit", "-qam", "Track nested module"]);
+    git(root, ["commit", "-qam", "Record nested baseline"]);
+    const path = "components/extension/inner/title.ts";
+    await writeFile(join(root, path), 'export const title = "Improved";\n');
+    const { commitSkillPaths, prepareSkillGit } = await import(
+      "../src/skill-stage-git.ts"
+    );
+    const { hash } = await import("voidra");
+    const intent = await prepareSkillGit(
+      root,
+      [path],
+      "fix: improve nested title",
+      hash("source"),
+    );
+    const token = "10000000-0000-4000-8000-000000000003";
+    const id = "idea-000000";
+    await expect(
+      commitSkillPaths(
+        root,
+        token,
+        id,
+        intent,
+        async () => {
+          throw new Error("interrupted before receipt");
+        },
+        async () => {},
+      ),
+    ).rejects.toThrow(/interrupted before receipt/);
+    const first = git(inner, ["rev-parse", "HEAD"]);
+    const done = await commitSkillPaths(
+      root,
+      token,
+      id,
+      intent,
+      async () => {},
+      async () => {},
+    );
+    expect(done.map(({ path }) => path)).toEqual([
+      "components/extension/inner",
+      "components/extension",
+      "",
+    ]);
+    expect(done[0]?.commit).toBe(first);
+    expect(git(child, ["ls-tree", "HEAD", "inner"])).toContain(first);
+    expect(git(root, ["ls-tree", "HEAD", "components/extension"])).toContain(
+      git(child, ["rev-parse", "HEAD"]),
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+    await rm(source, { recursive: true, force: true });
+  }
+});

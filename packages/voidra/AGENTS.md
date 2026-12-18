@@ -46,3 +46,11 @@ Update the corresponding [format page](../../docs/format/Intro.md), API docs and
 - Reader 1.2.0 adds explicit `taskWorkflow: 1`, Planning/In progress/Review placement, `workflowPlanned`, `deletedAt` and owned QA proof. `task-workflow.ts` supplies run kind and fully planned eligibility. New UI capture adopts the workflow; legacy records remain legacy until explicit Planning adoption. TODO never enrolls workflow execution. Completion requires the linked passing QA/security run, except an aggregate completed by its fully completed slices. Soft deletion preserves records and refuses unfinished relationships. Keep workflow routing and sequence changes atomic.
 
 Deletion removes both legacy and versioned execution requests atomically. An unfinished Release is cancelled with its original stage/status retained in `deletedState`, freeing its members through existing cancellation rules; published release history stays intact. Repeated deletion refuses without changing its timestamp.
+
+- Skill workflow items retain their idea IDs and original Markdown input. The
+  project opts in with reader 1.3.0. Use the guarded skill workflow/planning
+  helpers for intake, grouped plans, combined answers and explicit execution.
+  Do not interpret a project mode or an intake item as execution permission.
+  The bounded `task brief` view reads the same plan digest as the owned
+  runtime. Reopening an unstarted, stale-approved plan is revision-checked and
+  preserves the old receipt. The write-stage guard still checks the live plan.

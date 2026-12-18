@@ -2,6 +2,8 @@
 
 [Documentation index](intro.md) · [Run architecture](architecture/runs.md) · [P08 evidence](verification/p08.md)
 
+The [skills-first implementation plan](../plan-skill-driven-workflow/main.md) proposes capture-first input, grouped intake planning, direct step entry, editable stages, project-default Auto/Grilling with overrides, scoped rules/memory and combined answers without GUI development. Track available behavior in the linked phase evidence. The procedures below describe the current skill contract and retain their existing human gates until explicit adoption.
+
 The same Go and Plan skill texts run locally without the desktop. Both read repository instructions, dispatch the installed template's architecture procedure, publish through the active runtime token, and stop at human gates. Planning-only runs never switch to Go mode to continue implementation. No authenticated agent runs in CI.
 
 Use Node 24.13.0+; each installed skill includes its matching offline format checker at `scripts/voidra.mjs`. Run `node <skill-folder>/scripts/voidra.mjs check .` after planning writes; `version` identifies the compiled library and `recover` handles grouped operations. No registry installation is required. Older generated instructions naming `npx voidra@<the same version> check` are satisfied by that exact-version bundled checker; preserve additional repository checks. In development, `make skills-link PROJECT=/absolute/project` exposes the installed folders in `.claude/skills` and `.agents/skills`. Invocations are `/voidra-go` or `/voidra-plan` in Claude Code, and `$voidra-go` or `$voidra-plan` in Codex. The runtime returns the exact template path and architecture skill name; for general, the bundled file is `references/templates/general/template.yaml`, not `references/templates/general.yaml`.
@@ -27,3 +29,27 @@ The v1.1.0 versioned Actions contract preserves blocked/gated pending requests a
 Workflow task runs additionally dispatch using `taskRunKind`; see the [QA/security contract](architecture/runs.md#workflow-runs-reader-120). Passing owned quality reports can complete these tasks automatically; legacy results retain human review.
 
 For a meta repository, select the parent worktree containing the planning folder and use exact root-relative child file paths. The runtime owns selected child commits and parent pointer commits, including nested submodules, and preserves unrelated staging. Do not manually commit child results or edit a child's separate planning files from a parent task. Initialize required submodules and record existing pointer changes separately before queuing implementation. An interrupted commit chain requires explicit runtime recovery after its owner stops; never clear its checkpoint. No automatic fetch or push occurs. See [run architecture](architecture/runs.md#parent-repositories-with-git-submodules).
+
+## Standalone workflow on development source
+
+Use the standalone installer and choose your client. An opted-in project stores
+its mode and work in `.voidra/`. The new project workflow is managed entirely
+through the installed helpers.
+
+- Start at the project root. For an existing codebase with no `.voidra/`, use
+  the installed checker's `task init "Project name"`. If `.voidra/` is already
+  present, use `task preview` and review the exact revision before `task adopt`.
+  After either path, run the owned runtime's `skill setup` to make Codex and
+  Claude Code load the capture-first instructions alongside existing rules.
+- Use `task capture` for rough input, `task list` for intake numbers and item
+  revisions, and `task group` for one plan over selected or all intake.
+- Use explicit request scope for Planning, an individual review step, or full
+  execution. Set a project mode with `task mode`, and pass a task override when
+  starting a request. The mode only controls how decisions are made.
+- Use the standalone workflow reference shipped with the Go skill for stage,
+  question, memory, workflow configuration and recovery commands.
+- `skill inventory` shows installed project and user skills for the selected
+  client. Codex discovery includes `.agents/skills` and the user's
+  `.codex/skills` directory.
+
+See the phase evidence for the exact scenarios verified on copied skill bundles.

@@ -6,7 +6,7 @@ description: Catch Voidra planning up with commits made outside its tracked
   without editing code or committing.
 license: AGPL-3.0-or-later
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   format-version: "1"
 ---
 

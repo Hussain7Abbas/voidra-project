@@ -5,9 +5,16 @@ description: Run only queued Voidra Discovery and planning stages, proposing
   repository instructions, HEAD and tags; stop before implementation.
 license: AGPL-3.0-or-later
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   format-version: "1"
 ---
+
+For a project with `skillWorkflow`, resume known work from the saved `.voidra/`
+record or use `scripts/voidra.mjs task show <id>` for exact details and revision.
+`task brief <id>` is an optional summary. Follow the planning portions of the
+[standalone procedure](references/skill-workflow.md) and stop after proposal.
+Reopen a stale plan only when asked to replan. Approval, execution, and owned
+implementation are Go operations.
 
 Read the repository instructions, profile, action and feedback. Use [Discovery](references/discovery.md), [Plan](references/plan.md), [Research](references/research.md), [runtime](references/runtime.md) and [format](references/format.md).
 

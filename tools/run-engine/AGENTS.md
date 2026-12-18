@@ -40,3 +40,9 @@ Before workflow implementation/QA in an existing Git repository, its committed m
 - Keep `tests/release.test.ts` in the root Vitest exclusive group. Its repeated real Git/recovery subprocesses exceed the existing per-test deadline under parallel stress; preserve the deadlines and recovery assertions. Other disposable run-engine fixtures may use the bounded isolated pool.
 
 - `submodules.ts` owns recursive index-gitlink discovery and child commit planning. Snapshot initialized/nested child source, HEADs, tags and pointers without reading gitlink directories as files or Git metadata as source. Guard exact root-relative files and preserve unrelated staging in every repository. Persist commit intent before deepest-first child commits and parent pointer commits; journal/reconcile each trailer receipt and selected index before releasing root ownership. Refuse uninitialized children, unregistered embedded repositories, existing Git operations and selected ancestry's pre-existing pointer changes. Keep Planning/QA read-only across all repositories. Never auto-initialize, fetch or push. Pending child commit intent requires explicit verified-dead-owner recovery, not abandonment.
+
+- The standalone skill runner binds stage ownership to process identity, task
+  revision, workflow settings and source/Git snapshots. Read-only stages carry
+  evidence without source edits. The project and user rule stores have separate
+  write boundaries. Users explicitly authorize reuse of an answer before it
+  can enter the user store. Standalone install tests use disposable homes.

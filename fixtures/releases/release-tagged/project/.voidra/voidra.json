@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "requiredVoidra": "1.2.0",
+  "requiredVoidra": "1.3.0",
   "project": {
     "id": "prj-000000",
     "name": "Example"

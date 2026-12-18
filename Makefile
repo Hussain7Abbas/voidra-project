@@ -14,7 +14,7 @@ export DRY_RUN SKILLS_REPO VERSION BUMP
         install setup \
         build dev native e2e package-dir package-dmg smoke-packaged \
         lint format typecheck deprecations check clean \
-        test test-watch gen gen-check skills-link skills-sync deploy release-preview release release-finish
+        test test-watch gen gen-check skills-test skills-link skills-sync deploy release-preview release release-finish
 
 help: # Show this help
 	@awk 'BEGIN {FS = ": *#+ *"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} /^[a-zA-Z0-9_-]+( +[a-zA-Z0-9_-]+)*: *#/ { gsub(/ +/, ", ", $$1); printf "  \033[36m%-25s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -53,6 +53,9 @@ clean: # Remove build, package, test and coverage output
 # ── Test ─────────────────────────────────────────────────────────────
 test: # Run unit and integration tests with coverage gates
 	@cd "$(ROOT)" && pnpm test
+
+skills-test: # Run standalone unit and integration tests with coverage reporting
+	@cd "$(ROOT)" && pnpm --filter voidra build && pnpm exec vitest run --config vitest.skills.config.ts --coverage
 
 test-watch: # Watch unit and integration tests
 	@cd "$(ROOT)" && pnpm test:watch

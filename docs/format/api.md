@@ -60,3 +60,11 @@ Actions ordering: `readActionSequence(project)` returns intent, pending requests
 The Node-free `voidra/release-preparation` export supplies `releasePreparationSchema`, its type, contained package paths and canonical stable version validation. `releaseVersionTickets(project, ids, currentVersion)` computes the exact selected current-version subset; `checkReleasePreparation(root, project, preparation, ids)` refuses stale package/member context and non-forward versions. Preparation belongs to the structured Release fingerprint. Both approval paths and accepted runtime startup enforce it. No source write or Git effect occurs in these package helpers.
 
 Fresh initialization writes the current reader minimum and enables task tracking and the private Actions intent/pending pair in the same atomic group. Bootstrap receives the actual root package version and workflow Planning placement when available; otherwise it remains Backlog with a null release. No package file is created or edited. Existing projects still require their exact-preview migration.
+
+The opt-in skills workflow uses `initializeSkillProject`, `previewSkillWorkflow`,
+`adoptSkillWorkflow` and `setProjectMode`. `captureWork` and `listWork` retain
+stable idea IDs. `groupIntake` binds selected items to a displayed list revision.
+`saveSkillQuestions`, `answerSkillQuestion` and `saveSkillPlan` write against
+the selected item revision. `requestSkillExecution` records separate execution
+intent. `authorizeSkillPlan` binds a human or delegated Auto decision to the
+exact saved plan. Mode never broadens the requested scope.

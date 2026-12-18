@@ -53,3 +53,8 @@ Fresh 1.1.1 initialization enables tracking and both private ordering files atom
 ## Agentic workflow follow-up
 
 Development reader 1.2.0 adds explicit six-column task workflow, soft deletion and bound QA/security evidence. Writers raise `requiredVoidra` atomically; older readers must refuse these projects. Existing reader 1.1 tasks retain their queue/gate semantics until explicitly adopted. Published 1.1.1 remains the current release until a separately authorized publication.
+
+The development skill workflow opts into reader 1.3.0 through project metadata.
+An installed reader from the previous 1.2.0 source refuses the new files.
+Manage adopted projects through the matching installed skills and CLI. Desktop
+integration and compatibility verification sit outside this delivery.

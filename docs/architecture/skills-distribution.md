@@ -19,3 +19,12 @@ A real sync uses the distribution repository's own `make validate` and `make pub
 The pinned distribution CLI 1.7.0 still targets Codex's older global folder. Desktop installation deliberately uses current official folder guidance directly; terminal users should check their CLI version/destination. This boundary is a reason for owning exact offline copies in the app, rather than fetching/installing through npx.
 
 The generated validator compiles the same format package as the runtime and supports `check`, grouped-operation `recover` and `version`. Skills use `node <skill-folder>/scripts/voidra.mjs check .`, so development or installed skill versions do not require a corresponding registry publication. Generated planning pointers name this bundled checker too. It is part of the hashed payload and checked distribution copies; stale/edited installed trees retain the existing replacement review. Installing an updated bundle is necessary to replace an older installed runtime/checker.
+
+For standalone development distribution, build the matching assets with
+`make gen`, then run
+`node tools/run-engine/scripts/standalone-bundle.ts /absolute/new-bundle-directory`.
+The resulting directory carries `install.mjs` and a checked skills catalog.
+Run `node install.mjs preview codex /absolute/project-or-user-directory` before
+installing. Select `claude` or `codex`; omitting the directory selects your
+user home. `install` copies or updates managed skills. `uninstall` removes managed
+copies. Hash checks preserve edited, unmanaged and unrelated skills.

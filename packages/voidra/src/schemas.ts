@@ -4,6 +4,10 @@ import {
   releasePackageSchema,
   releasePreparationSchema,
 } from "./release-preparation-schema.ts";
+import {
+  skillWorkflowSettings,
+  skillWorkSchema,
+} from "./skill-workflow-schema.ts";
 
 export type { ReleasePreparation } from "./release-preparation-schema.ts";
 export {
@@ -185,6 +189,7 @@ export const schemas = {
     taskTracking: z.literal(1).optional(),
     taskWorkflow: z.literal(1).optional(),
     lifecycleOverrides: z.json().optional(),
+    skillWorkflow: skillWorkflowSettings.optional(),
   }),
   profile: object({
     block: slug,
@@ -210,6 +215,7 @@ export const schemas = {
     status: z.enum(["new", "needs-info", "ready", "promoted", "rejected"]),
     reason: text.optional(),
     promotedTo: id("act").optional(),
+    skillWork: skillWorkSchema.optional(),
     createdBy: text.optional(),
     createdAt: date.optional(),
   }),

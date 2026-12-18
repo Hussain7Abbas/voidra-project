@@ -3,8 +3,10 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { projectReleaseOptions } from "@voidra/release-engine";
 import { checkProject, loadTemplate } from "voidra";
+import { runSkillRuntime } from "./skill-cli.ts";
 
 declare const __voidraIntakeTemplates: string | undefined;
+declare const __voidraPlanningBundle: boolean | undefined;
 
 import { processInfo } from "./process.ts";
 import {
@@ -43,6 +45,20 @@ export async function runRuntime(
   cwd = process.cwd(),
 ): Promise<{ code: number; value: unknown }> {
   try {
+    if (args[0] === "skill") {
+      if (
+        typeof __voidraPlanningBundle !== "undefined" &&
+        __voidraPlanningBundle &&
+        !["memory-list", "inventory", "workflow-show"].includes(args[1] ?? "")
+      )
+        throw new Error(
+          "Planning-only bundle cannot execute or authorize work",
+        );
+      return {
+        code: 0,
+        value: await runSkillRuntime(args.slice(1), cwd, ownerPid),
+      };
+    }
     const [command, ...rest] = args,
       flags = new Map<string, string>();
     for (let i = 0; i < rest.length; i += 2) {

@@ -10,8 +10,56 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, it } from "vitest";
-import { checkProject, loadTemplate } from "voidra";
-import { initializeExisting } from "../src/init.ts";
+import { checkProject, initializeSkillProject, loadTemplate } from "voidra";
+import { configureSkillInstructions, initializeExisting } from "../src/init.ts";
+
+it.each([
+  ["fresh", null, null, "@AGENTS.md\n"],
+  [
+    "CRLF import",
+    "# Existing Codex\r\n",
+    "# Existing\r\n@AGENTS.md\r\n",
+    "# Existing\r\n@AGENTS.md\r\n",
+  ],
+  [
+    "custom instructions",
+    null,
+    "# Existing\nKeep spaces.  ",
+    "# Existing\nKeep spaces.  \n\n@AGENTS.md\n",
+  ],
+  [
+    "escaped import",
+    "# Project instructions\\n\n<!-- Voidra standalone workflow -->\n",
+    "@AGENTS.md\\n",
+    "@AGENTS.md\n",
+  ],
+  [
+    "escaped suffix",
+    "# Existing\n<!-- Voidra standalone workflow -->\n",
+    "# Existing\\n\\n@AGENTS.md\\n",
+    "# Existing\n\n@AGENTS.md\n",
+  ],
+])(
+  "sets up a usable standalone agent pointer for %s",
+  async (_, agents, claude, expected) => {
+    const root = await mkdtemp(join(tmpdir(), "voidra-skill-setup-"));
+    try {
+      if (agents !== null) await writeFile(join(root, "AGENTS.md"), agents);
+      if (claude !== null) await writeFile(join(root, "CLAUDE.md"), claude);
+      await initializeSkillProject(root, "Existing project");
+      await configureSkillInstructions(root);
+      const output = await readFile(join(root, "AGENTS.md"), "utf8");
+      expect(output).toContain("<!-- Voidra standalone workflow -->");
+      expect(output).not.toContain("# Project instructions\\n");
+      if (agents?.startsWith("# Existing"))
+        expect(output.startsWith(agents)).toBe(true);
+      expect(await readFile(join(root, "CLAUDE.md"), "utf8")).toBe(expected);
+      expect(await configureSkillInstructions(root)).toEqual([]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  },
+);
 
 it("preserves an existing pointer and stops on an outside instruction edit", async () => {
   const template = await loadTemplate(

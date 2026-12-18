@@ -26,6 +26,10 @@ import {
   ACTION_SEQUENCE_PATH,
   actionSequenceSchema,
 } from "./sequence-state.ts";
+import {
+  SKILL_WORKFLOW_READER,
+  skillStageLockPath,
+} from "./skill-workflow-schema.ts";
 import { taskColumn } from "./task-view.ts";
 import { FORMAT_VERSION, PACKAGE_VERSION } from "./versions.ts";
 
@@ -153,6 +157,7 @@ export async function readProjectFiles(
         path === ".voidra/local/release-selection.json" ||
         path === ACTION_SEQUENCE_PATH ||
         path === ".voidra/local/sync-selection.json" ||
+        path === skillStageLockPath ||
         (path.endsWith(".md") && !path.startsWith(".voidra/local/")))
     )
       files.set(path, await readFile(join(root, path)));
@@ -357,6 +362,43 @@ export function inspectFiles(
       /^(<<<<<<< |>>>>>>> )/m.test(files.get(file)?.toString() ?? "")
     )
       add("conflict", file, "$", "Unresolved merge conflict");
+  }
+  const skillItems = [...records].filter(
+    ([, record]) =>
+      record.kind === "idea" && record.document.data.skillWork !== undefined,
+  );
+  if (skillItems.length && !metadata.skillWorkflow)
+    add(
+      "skill-workflow",
+      metaPath,
+      "skillWorkflow",
+      "Skill work requires an adopted workflow",
+    );
+  if (
+    (metadata.skillWorkflow && (minimumParts[0] ?? 0) === 0) ||
+    (metadata.skillWorkflow &&
+      minimumParts[0] === 1 &&
+      (minimumParts[1] ?? 0) < 3)
+  )
+    add(
+      "minimum-reader",
+      metaPath,
+      "requiredVoidra",
+      `Skill workflow requires voidra ≥ ${SKILL_WORKFLOW_READER}`,
+    );
+  const submissions = new Set<string>();
+  for (const [path, record] of skillItems) {
+    const state = schemas.idea.parse(record.document.data).skillWork;
+    if (state?.submission) {
+      if (submissions.has(state.submission))
+        add(
+          "skill-workflow",
+          path,
+          "skillWork.submission",
+          "This standalone request already exists",
+        );
+      submissions.add(state.submission);
+    }
   }
   let rules: Lifecycles;
   try {

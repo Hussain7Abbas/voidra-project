@@ -1,9 +1,13 @@
 import { runCli } from "voidra";
 
 const args = process.argv.slice(2);
-if (!["check", "recover", "version"].includes(args[0] ?? "")) {
+if (
+  !["check", "recover", "version", "task", "help", "--help"].includes(
+    args[0] ?? "",
+  )
+) {
   process.stderr.write(
-    "Bundled Voidra validator: check [PROJECT] [--json]; recover OPERATION [--project PROJECT]; version\n",
+    "Bundled Voidra validator: check [PROJECT] [--json]; recover OPERATION [--project PROJECT]; version; task COMMAND\n",
   );
   process.exitCode = 2;
 } else {

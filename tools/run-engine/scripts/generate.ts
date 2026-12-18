@@ -24,6 +24,7 @@ for (const [skill, entry, script] of [
     target: "node24",
     write: false,
     minify: false,
+    define: { __voidraPlanningBundle: String(skill === "voidra-plan") },
     alias: {
       "voidra/release-preparation": resolve(
         root,
@@ -127,6 +128,7 @@ await checkCopies(templateCopies);
 for (const name of [
   "runtime.md",
   "quality.md",
+  "skill-workflow.md",
   "discovery.md",
   "plan.md",
   "research.md",

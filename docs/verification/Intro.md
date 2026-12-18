@@ -4,6 +4,18 @@
 
 Each implemented phase records actual checks, results, remaining limitations and dates in its own evidence file. The [phase index](../../plan/main.md#phase-index) links completed evidence. Missing evidence means verification has not been recorded; a planned test or golden example alone is not proof of a completed run.
 
+- [Compact resume brief and changed-plan handoff](resume-brief.md).
+- [SD-P08 Integrated skills-first verification](skill-driven-p08.md).
+- [SD-P03 Scoped memory and concurrent promotion](skill-driven-p03.md).
+- [SD-P04 Standalone stage execution and both live clients](skill-driven-p04.md).
+- [SD-P05 Auto completion and delegated decisions](skill-driven-p05.md).
+- [SD-P06 Workflow revisions](skill-driven-p06.md).
+- [SD-P07 Interrupted stage and selected Git recovery](skill-driven-p07.md).
+
+- [SD-P02 grouped planning](skill-driven-p02.md) verifies grouped intake, combined answers and the planning stop on both real clients.
+
+- [SD-P01 standalone foundation](skill-driven-p01.md) verifies copied installation, adoption, Intake and both real clients.
+
 - [V11-P01 — Tasks and project releases](v1.1.0-p01.md): completed foundation: 424 tests, 70 desktop workflows, explicit migration, guarded movement and old-client refusal.
 
 - [V11-P02 — Markdown editing](v1.1.0-p02.md): active-line/selection reveal, exact source history, clipboard/IME, guarded descriptions and both-theme accessibility; 431 tests and 73 covered desktop scenarios.

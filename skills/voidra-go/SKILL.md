@@ -5,9 +5,14 @@ description: Run queued Voidra actions through Discovery, planning,
   exact plans, Research findings or committed results for human decisions.
 license: AGPL-3.0-or-later
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   format-version: "1"
 ---
+
+When the user requests skills-first setup, or `.voidra/voidra.json` contains
+`skillWorkflow`, follow the [standalone procedure](references/skill-workflow.md)
+before using legacy queue instructions. Run `task` commands through
+`scripts/voidra.mjs` and `skill` commands through `scripts/runtime.mjs`.
 
 Read the repository instructions, project profile, glossary, action, earlier runs and rejection feedback. Use the [runtime procedure](references/runtime.md) and [format reference](references/format.md). This skill works without the app.
 
@@ -24,3 +29,30 @@ Use the bundled runtime for planning writes, ownership and commits. Discovery/Pl
 Validate after each completed file write or grouped operation with `node <skill-folder>/scripts/voidra.mjs check .`. An unrelated stale gate may remain; stop for structural errors or a stale gate belonging to this action. Report actual checks, changed paths, commits and gates. Legacy results at Review wait for a human decision; workflow results wait for QA/security. Call work Done only after a passing `quality` result. The user's instructions take precedence over the skill.
 
 Validation uses the matching [bundled checker](scripts/voidra.mjs), which also supports `version` and operation `recover`. It works offline. A legacy generated `npx voidra@<this skill’s version> check` pointer names the same checker; use the bundled copy without changing project instructions. Preserve additional project checks. Do not install or downgrade a registry validator to bypass a check.
+
+For a project whose `.voidra/voidra.json` declares `skillWorkflow`, use the
+bundled `scripts/voidra.mjs task` commands instead of the legacy queue.
+New work without explicit execution scope goes to `task capture "<original request>"`.
+Preserve the original text. Resume known work from its saved `.voidra/` record.
+`task show <id>` returns the full task and its revision. `task brief <id>` is
+available for a compact summary. `task list` finds work and
+`task comment <id> --text "<comment>"` records comments. Use `--intent plan` for
+planning and `--intent step --step qa` or `--step security` for a targeted review.
+Mode does not broaden execution scope. An intake capture alone starts no stages.
+
+For a grouped planning request, use the current `task list` revision and
+`task group --input '<JSON>'` with `revision`, `members` (IDs, displayed intake
+numbers, or `"all"`) and optional `capture`. For an existing intake item enter
+Planning with `task plan <id> --revision <item revision>`. Read the exact saved
+plan before a decision and stop if approval is stale. Ask only unresolved, necessary questions with
+`task questions <id> --revision <revision> --input '<array>'` using fields
+`text`, `why`, `options` and `selection` (one, many, text). Record a reply with
+`task answer <id> --question <question id> --revision <revision> --input '<JSON>'`
+using `selections`, optional `text`, original response as `raw`, `future` (objects with `text`) and optional
+explicit `reuseGlobally`. Save the plan with `task save-plan <id>` and the same
+revision/input flags. Plans contain `requirements`, `approach`, `acceptance`
+and, for a group, ordered `members` with `id`, `acceptance` and `dependsOn`.
+A Planning-only request stops after saving the plan.
+
+Use the [standalone workflow procedure](references/skill-workflow.md) for stage
+ownership, installed skill discovery, mode decisions, memory and workflow settings.

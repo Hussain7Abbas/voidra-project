@@ -157,3 +157,54 @@ export async function initializeExisting(
   }
   return { paths };
 }
+
+const skillPointer = `
+<!-- Voidra standalone workflow -->
+## Voidra standalone workflow
+
+Read [.voidra/README.md](.voidra/README.md) and use the installed Voidra workflow skill.
+Capture new work in Intake unless the user specifies work to plan, execute, or review.
+Keep status questions, answers, comments and settings changes in their existing context.
+Honor the requested stopping point and the project's saved mode, including explicit overrides.
+`;
+
+/** Install contextual routing in agent entry files while preserving existing text. */
+export async function configureSkillInstructions(
+  root: string,
+): Promise<string[]> {
+  const project = await checkProject(root);
+  if (!project.metadata?.skillWorkflow || project.diagnostics.length)
+    throw new Error("Use a valid adopted standalone project");
+  const agents = await readInstruction(root, "AGENTS.md");
+  const claude = await readInstruction(root, "CLAUDE.md");
+  const header = "# Project instructions\n";
+  const pointer = "@AGENTS.md\n";
+  const agentsText = agents ?? header;
+  const configured = agentsText.includes("<!-- Voidra standalone workflow -->");
+  const nextAgents = configured
+    ? agentsText.replace(
+        /^# Project instructions\\n(?=\n<!-- Voidra standalone workflow -->)/,
+        header,
+      )
+    : `${agentsText}${skillPointer}`;
+  const escapedSuffix = "\\n\\n@AGENTS.md\\n";
+  const claudeText =
+    configured && claude === "@AGENTS.md\\n"
+      ? pointer
+      : configured && claude?.endsWith(escapedSuffix)
+        ? `${claude.slice(0, -escapedSuffix.length)}\n\n${pointer}`
+        : claude;
+  const nextClaude = claudeText
+    ?.split(/\r?\n/)
+    .some((line) => line.trim() === "@AGENTS.md")
+    ? claudeText
+    : claudeText === null
+      ? pointer
+      : `${claudeText}${claudeText.endsWith("\n") ? "\n" : "\n\n"}${pointer}`;
+  await writeInstruction(root, "AGENTS.md", agents, nextAgents);
+  await writeInstruction(root, "CLAUDE.md", claude, nextClaude);
+  return [
+    ...(nextAgents !== agents ? ["AGENTS.md"] : []),
+    ...(nextClaude !== claude ? ["CLAUDE.md"] : []),
+  ];
+}

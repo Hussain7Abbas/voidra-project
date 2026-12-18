@@ -2,6 +2,7 @@
 
 > **Status:** approved on 2026-10-06. Updated on 2026-10-12 with the approved review corrections: approval invalidation and the planning skill's glossary permission (see [plan/main.md](plan/main.md)). Ideas adapted from [mattpocock/skills](https://github.com/mattpocock/skills) were added on 2026-10-11.
 > This document fixes *what* Voidra is and how it behaves. Architecture comes after it is approved.
+> **Skills-first direction (2026-11-20):** [Section 21](#21-skill-driven-workflow-direction--2026-11-20) records the user's new direction: installable skills, editable workflows, Auto/Grilling, scoped memory and combined answers. The [implementation plan](plan-skill-driven-workflow/main.md) is now in progress. GUI adaptation is deferred; earlier sections retain the implemented/historical baseline until explicit adoption.
 > **v1.1.0 direction (2026-10-15):** the user requested a Tasks-centered agentic coding workspace. [Section 17](#17-v110-product-direction) records those changes and supersedes the affected v1 UI descriptions below as the future target. The user authorized starting the [v1.1.0 plan](plan-v1.1.0/main.md); V11-P01–P07 are complete; V11-P05 adds pointer/keyboard Kanban and release filters; V11-P06 adds the global Actions sequence and safe standalone consumption; V11-P07 adds titlebar controls and persistent resizable panes with bottom gates under the user’s explicit authorization to complete all phases non-stop.
 
 ## 1. In one paragraph
@@ -324,3 +325,146 @@ Requested 2026-10-16: an unconfigured app starts with a full-page onboarding sur
 Requested 2026-10-18 after a helper startup failure in a repository containing Git submodules. Keep planning and run ownership in the selected parent worktree. Initialized submodules, including nested ones, are separate Git repositories: inspect their actual files, preserve existing edits/staging, and commit only the task's exact selected files before recording child commit pointers in their parents. Journal each repository's commit so explicit recovery resumes an interrupted chain without duplicates. Preserve read-only source/HEAD/tag restrictions during Planning and QA. Uninitialized submodules and pre-existing pointer changes receive actionable guidance; do not initialize, fetch or push automatically.
 
 Every installed skill carries the validator compiled from its matching format package. Validation and operation recovery work offline without requiring an unpublished package version from the registry. Updating the app's bundled skills updates this checker with the same exact-copy protection as the runtime. [Source tracker](plan-v1.2.0/main.md).
+
+## 21. Skill-driven workflow direction — 2026-11-20
+
+The user confirmed the direction below in the product discussion and requested an
+implementation plan on 2026-11-20. It supersedes conflicting future-target
+descriptions above for the new explicitly adopted workflow; it does not silently
+change existing projects, human approvals or published artifacts. The
+[skills-first plan](plan-skill-driven-workflow/main.md) tracks implementation authorized by the user on 2026-11-20 through final testing.
+
+### Product and audience
+
+Voidra's core is an installable, skill-driven workflow for solo developers using
+coding agents. It carries intent, decisions, work and verification across tasks,
+sessions and supported clients. It addresses product drift despite individually
+successful tasks, repeated/lost context and unclear progress. A GUI is an optional
+future interface over the same contract; this implementation excludes GUI work.
+These user-reported problems are not independent market-demand evidence.
+
+Project `.voidra/` holds authoritative planning/work records beside the code.
+User/OS `.voidra/` holds reusable defaults, scoped rules and memory. All core work
+must be usable with installed skills and the coding agent alone, without the app.
+Installed helpers and validation work offline after installation; model/network
+availability still depends on the selected coding agent and task. Work does not
+require a package manifest, fabricated release version or registry lookup merely
+to satisfy Voidra task eligibility.
+
+### Workflow and skills
+
+The standard workflow is **Intake → Idea → Planning → Implementation → QA →
+Security → Completed**. Intake only captures input. Idea examines its business
+logic, value and alignment with product direction. Planning establishes technical
+requirements, approach and acceptance. Implementation uses the task-relevant
+programming, design or other skills. QA checks business behavior, implementation
+and edge cases; Security examines relevant vulnerabilities and assumptions.
+Completion requires the configured workflow's current evidence.
+
+Users may edit steps, transitions and preferred step skills. At step entry the
+executing agent can use any needed installed project/OS skill: Voidra adds no
+allowlist or approval gate for choosing skills. Installed discovery is distinct
+from downloading/installing new skills. Applicable user/host permissions and rules
+continue to govern effects. Each step passes its requirements, decisions and
+results onward; skill choice does not replace a clear input/output contract.
+
+Conflicts with product direction are surfaced with an explanation. The developer
+can change the task or the direction; delegated Auto decisions are recorded as
+such. QA/Security findings route to the appropriate earlier step, and affected
+checks repeat. **Blocked** retains its reason and resume step. **Needs user input**
+is an independent flag at any step, with the relevant questions preserved.
+
+### Capture-first requests and grouped planning
+
+The project persists its default Auto/Grilling mode; the user may override it for
+an individual request, task or planning group without changing the saved default.
+Mode controls decision involvement, not the scope of work requested.
+
+New work input without an explicit step is recorded in **Intake**. Capture does not
+require the user to classify the work, specify a step or supply an approved plan.
+Voidra must not refuse rough input with “step not specified”, and an Auto default
+does not automatically execute that input. Ordinary ownership/structural write
+checks remain; capture-first is not a request to bypass filesystem protection.
+
+Explicit requests can target a step directly: “make a plan for …”, “test …” and
+“security test …” enter Planning, QA and Security respectively against their actual
+inputs. Earlier lifecycle steps are not compulsory merely because they precede
+that step in the default workflow. Do not fabricate completed plans, implementation
+commits or passing checks. A test-only examination may finish with findings; that
+is distinct from declaring the underlying product implementation passed or done.
+Creating findings does not implicitly authorize source fixes.
+
+Planning can cover one Intake item, selected items such as **1, 5, 8**, or the
+whole Intake as a **group**. “Add this to Intake and plan the whole Intake” captures
+first and includes the new item in the requested group. One shared plan preserves
+member identities, original input, questions, individual acceptance and dependency
+order. It does not duplicate or silently merge the tasks. Resolve displayed numbers
+to stable IDs from the relevant list snapshot; later arrivals are excluded unless
+explicitly added. Planning alone never starts implementation, including in Auto.
+
+Status queries, replies, comments and workflow-setting commands retain their
+existing context; this control-message distinction is the documented implementation
+interpretation of new-work capture. Unclear new work is preserved in Intake before
+any needed routing clarification, rather than rejected.
+
+An agent can resume a known task directly from `.voidra/`. An optional compact
+brief shows the current revision, stage, scope, approval state and next action.
+The saved task holds the exact plan and full history. A changed plan invalidates
+its approval. Before the initial write stage, explicit replanning can reopen the
+same task and preserve the prior approval as history. See the
+[resume brief plan](plan-resume-brief/main.md).
+
+### Auto and Grilling
+
+Both modes consult applicable user rules, prior answers, memory, installed skills
+and best practices before considering a decision unresolved. Explicit instructions
+govern; memory and skill guidance retain their source, conditions and scope.
+
+- **Auto:** answers unresolved questions and continues the requested workflow scope
+  without human attention, within the user's delegation. Capture-only, plan-only
+  and explicitly targeted step requests keep their stated stopping points. It
+  records sources and assumptions instead of presenting them as human answers.
+  Unavailable access, human-only dependencies and actual failures remain truthful
+  blockers. Auto does not grant new external/publishing permission.
+- **Grilling:** asks only needed questions that applicable context has not already
+  resolved. No compulsory question count or repeated interview is required. Prior
+  answers and sufficient best-practice/skill guidance are reused when relevant;
+  generic guidance is not a fabricated business requirement.
+
+Modes do not relax source ownership, exact-content binding, evidence validity,
+private-file boundaries or planning-only restrictions. New delegated decision
+records must not masquerade as human approvals. Existing projects preserve their
+current contract until explicit adoption.
+
+### Questions, future intake and reusable knowledge
+
+Questions preserve the original question, options, selected/custom answers,
+actor/time and resolution source. Support single selection, multiple selections,
+free text, and selections combined with custom text in the same response. For
+example, selecting CSV and PDF while requesting an Excel-export intake item means
+CSV/PDF apply now and Excel is captured separately for future development.
+Capturing future work does not add it to current implementation scope or schedule
+it automatically; retries must not duplicate the linked intake item.
+
+Every answered question has an **unchecked-by-default** opt-in for reuse across
+projects/global rules. Preserve the reusable answer's scope and conditions; an
+agent assumption does not automatically become global/user-confirmed knowledge.
+Project and user stores use recoverable, idempotent writes without pretending a
+cross-root operation is atomic.
+
+Tasks also have comments and activity. Preserve considerations and discussions;
+record actions including movements with actor, timestamp and relevant before/after
+state. New comments must be considered without silently rewriting approved scope.
+Outside work is reconcilable; changed requirements/source invalidate affected
+decisions/evidence while original questions, answers, findings and history remain.
+
+### Delivery boundary
+
+The [eight-phase plan](plan-skill-driven-workflow/main.md) extends the existing
+format, owned runtime, offline checkers and distribution machinery. It preserves
+existing standalone histories and uses explicit reader/adoption gates. Delivery
+and final verification cover the installed skills, CLI, shared format and owned
+runtime with both actual coding clients. Desktop integration is outside this
+release scope.
+No release version, publication or broader OS support is authorized or claimed
+by writing this plan.

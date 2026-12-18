@@ -30,3 +30,9 @@ Reader 1.2.0 `taskWorkflow: 1` opts future task producers into Planning rather t
 ## Monorepo release discovery
 
 Optional `releaseDirectory` selects a contained project-relative folder; `.` searches the entire project. Its highest valid X.Y.Z package version supplies the current release. With neither source field, discovery searches the project. A lone `releasePackage` preserves an existing exact selection. Saving a folder also stores its current winning `releasePackage` for older readers; current readers rediscover inside `releaseDirectory` on each read. Saving an exact package removes `releaseDirectory`. Selection never rewrites package files or ticket assignments. See [Tasks architecture](../architecture/tasks.md) for search bounds and exclusions.
+
+`skillWorkflow: { version: 1, mode: "auto" | "grilling" }` opts the project into
+the standalone workflow. It requires reader 1.3.0 or newer. Existing projects
+adopt through an exact preview. This setting controls execution decisions while
+the request controls which work runs. The current desktop treats this capability
+as unsupported.

@@ -34,6 +34,7 @@ import {
   reviewRevision,
   schemas,
   serializeRecord,
+  skillStageLockPath,
   taskRunKind,
   transition,
   withActionSequence,
@@ -746,7 +747,10 @@ export async function startRun(
     throw new Error(
       "Fix planning validation/recovery problems before starting",
     );
-  if (checked.files.has(".voidra/local/run.lock"))
+  if (
+    checked.files.has(".voidra/local/run.lock") ||
+    checked.files.has(skillStageLockPath)
+  )
     throw new Error("A run lock already has an owner");
   if (
     checked.files.has(".voidra/local/planning.lock") ||
@@ -1085,6 +1089,7 @@ export async function startRun(
     }),
     { path: runPath, expectedHash: null, content: runRaw },
     { path: ".voidra/local/planning.lock", expectedHash: null, content: null },
+    { path: skillStageLockPath, expectedHash: null, content: null },
     ...(ordered
       ? [
           {
@@ -1533,7 +1538,7 @@ export async function commitResult(
   await save(root, { ...pending, phase: "committed", commit });
   return commit;
 }
-async function reconcileSelectedIndex(
+export async function reconcileSelectedIndex(
   root: string,
   paths: string[],
   before: string | undefined,
@@ -1950,7 +1955,7 @@ export async function publishPlanning(
   return runContext(root, ctx.run);
 }
 
-async function snapshotSources(
+export async function snapshotSources(
   root: string,
 ): Promise<Record<string, string | null>> {
   const result: Record<string, string | null> = {};

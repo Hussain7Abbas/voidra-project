@@ -2,11 +2,14 @@
 
 [![CI](https://github.com/Hussain7Abbas/voidra-project/actions/workflows/ci.yml/badge.svg)](https://github.com/Hussain7Abbas/voidra-project/actions/workflows/ci.yml)
 
-An open-source desktop app for planning and tracking software projects built with AI coding agents. Voidra keeps plans and progress in Markdown under `.voidra/`, while Claude Code or Codex implements actions through skills and human approval gates.
+An open-source agentic workflow framework that keeps plans, decisions and progress in Markdown under `.voidra/`. The shipped desktop workspace works with Claude Code and Codex through standalone skills and human approval gates.
+
+**Skills-first development:** the [implementation plan](plan-skill-driven-workflow/main.md) covers installable standalone skills, editable workflows, Auto/Grilling, scoped rules and memory, and multi-select answers with linked future Intake. Current delivery and verification cover the standalone workflow. The published desktop version is documented below.
 
 **Voidra 1.1.1.** An agentic coding workspace with draggable Tasks, an ordered Actions sidebar, bottom approval/questions panel and resizable panes. Forms support rendered Markdown, Normal/Agentic capture, optional titles and private drafts. Team/client settings, searchable documentation and Xeploy-guided releases complete the workflow. All ten [workspace phases](plan-v1.1.0/main.md) are complete; [final evidence](docs/verification/v1.1.0-p10.md) records both-client checks, publication and downloaded-app verification.
 
 - [Vision](VISION.md): product behavior and scope.
+- [Skills-first implementation plan](plan-skill-driven-workflow/main.md): eight phases, acceptance criteria, compatibility and final verification.
 - [Workspace implementation plan](plan-v1.1.0/main.md): completed phases, decisions and verification evidence; [original v1 history](plan/main.md).
 - [User guide](docs/user-guide.md): project setup, skills, questions, reviews, recovery and settings.
 - [Documentation](docs/intro.md): development, compatibility and architecture.
@@ -22,6 +25,10 @@ The app is unsigned. On the first open, macOS may block it; use **System Setting
 Install the matching [voidra 1.1.1 library and CLI](https://www.npmjs.com/package/voidra/v/1.1.1) with `bun add voidra@1.1.1`. Publication uses CI provenance.
 
 ## Development
+
+Run `make skills-test` to build the format package and verify the standalone
+skills, CLI, runtime and distribution tooling. Use `make gen-check` to verify
+the bundled assets. [Standalone installation from source](docs/architecture/skills-distribution.md).
 
 The [v1.1.0 plan](plan-v1.1.0/main.md) is complete and delivered as 1.1.1. Existing projects can review the task-tracking upgrade in Release settings; fresh projects enable it automatically. The original 1.1.0 tag is retained unchanged and unpublished. Performance measurements and remaining manual accessibility limits are recorded in [P10 evidence](docs/verification/v1.1.0-p10.md).
 
@@ -39,3 +46,5 @@ For skill development, `make skills-link PROJECT=/absolute/project` installs loc
 ## License
 
 Voidra Project is licensed under **AGPL-3.0-or-later**. See [LICENSE](LICENSE).
+
+Developed by **isCoded**.

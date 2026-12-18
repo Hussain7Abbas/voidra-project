@@ -2,6 +2,8 @@
 
 [Documentation index](../intro.md)
 
+- [Skills-first implementation plan](../../plan-skill-driven-workflow/main.md): planned standalone installation, configurable stages, Auto/Grilling, scoped knowledge and mixed answers. Implementation is in progress. GUI adaptation is deferred. Existing pages below describe the implemented baseline.
+
 - [Format package](format-package.md): shared records, validation, lifecycles and durable writes.
 - [Repository foundation](repository-foundation.md): the implemented P00 tooling and its boundaries.
 - [Planned runtime architecture](../../plan/main.md#architecture-overview): proposed app, service, format package and skills, to be built in later phases.
